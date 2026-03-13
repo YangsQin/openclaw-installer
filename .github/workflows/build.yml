@@ -1,0 +1,33 @@
+name: Build Installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download Inno Setup
+      run: |
+        Invoke-WebRequest -Uri "https://jrsoftware.org/download.php/is.exe" -OutFile "innosetup.exe"
+        
+    - name: Install Inno Setup
+      run: |
+        Start-Process -FilePath "innosetup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+        
+    - name: Compile Inno Setup
+      run: |
+        $innoPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+        & $innoPath "windows\OpenClaw-Setup.iss"
+        
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: OpenClaw-Setup
+        path: Output/*.exe
